@@ -15,6 +15,21 @@
 <style>
 :root{--bg:#F5F7F8;--surface:#fff;--ink:#15212B;--muted:#5B6975;--line:#DCE3E8;--accent:#0E6B64;--soft:#E3F2F0;--warn:#A8321F;--warnsoft:#FBEAE6;--serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans)}a{color:var(--accent)}:focus-visible{outline:3px solid #2B8F86;outline-offset:2px}.wrap{max-width:1040px;margin:0 auto;padding:0 20px}header{padding:18px 0;border-bottom:1px solid var(--line);background:var(--surface)}.brand{font-weight:700;font-size:1.1rem;letter-spacing:-.01em}.brand span{color:var(--accent)}.hero{padding:42px 0 24px;max-width:800px}h1{font:600 clamp(1.9rem,5vw,2.8rem)/1.15 var(--serif);letter-spacing:-.02em;margin:0 0 14px}.hero p{color:var(--muted);font-size:1.08rem;margin:0}.navtools{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 30px}.navtools a{background:var(--surface);border:1px solid var(--line);padding:9px 13px;border-radius:9px;text-decoration:none;color:var(--ink);font-weight:600}.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:20px}.panel h2{font:600 1.55rem/1.25 var(--serif);margin:0 0 8px}.intro{color:var(--muted);margin:0 0 20px}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.field label{display:block;font-weight:650;font-size:.92rem;margin-bottom:5px}.field small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}.field input{width:100%;padding:11px 12px;border:1px solid #B9C4CC;border-radius:9px;background:#fff;color:var(--ink);font:inherit}.field input:focus{outline:3px solid #BFE0DC;border-color:var(--accent)}.unit{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}.metric{background:var(--bg);border-radius:10px;padding:15px;min-width:0}.metric span{display:block;font-size:.84rem;color:var(--muted)}.metric strong{display:block;font-size:clamp(1.15rem,2.6vw,1.55rem);overflow-wrap:anywhere;margin-top:3px}.status{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--soft)}.status.warn{background:var(--warnsoft);color:var(--warn)}.tablewrap{overflow-x:auto;margin-top:18px}table{width:100%;border-collapse:collapse;min-width:480px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}th{font-size:.84rem;color:var(--muted)}td strong{white-space:nowrap}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}button,.button{display:inline-block;border:0;border-radius:9px;padding:12px 16px;background:var(--accent);color:white;font:600 .95rem var(--sans);cursor:pointer;text-decoration:none}button.secondary,.button.secondary{background:white;border:1px solid var(--line);color:var(--ink)}.note{font-size:.9rem;color:var(--muted)}.report{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--bg);margin-top:18px}.report h3{margin:0 0 8px}.content{max-width:800px;margin:38px 0 44px}.content h2{font:600 1.5rem/1.25 var(--serif)}.content li{margin-bottom:8px}footer{border-top:1px solid var(--line);padding:26px 0 40px;background:var(--surface);color:var(--muted);font-size:.88rem}.footer-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}@media(max-width:700px){.fields{grid-template-columns:1fr 1fr}.results{grid-template-columns:1fr 1fr}.panel{padding:18px}.hero{padding-top:32px}}@media(max-width:440px){.fields,.results{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+@media print{
+  body *{visibility:hidden!important}
+  #reportPreview,#reportPreview *{visibility:visible!important}
+  #reportPreview{
+    position:absolute!important;left:0!important;top:0!important;width:100%!important;
+    margin:0!important;padding:18mm!important;border:0!important;border-radius:0!important;
+    color:#111!important;background:#fff!important;box-shadow:none!important;
+  }
+  #reportPreview h3{margin:0 0 12px!important;font-size:18pt!important}
+  #reportPreview pre{white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+    font:10pt/1.45 Arial,sans-serif!important;color:#111!important}
+  #reportPreview .report-note{margin-top:16px!important;font-size:9pt!important;color:#444!important}
+  @page{size:auto;margin:0}
+}
 </style>
 </head>
 <body>
@@ -173,16 +188,25 @@ function calc(){
  "LIMITACIONES",
  "Estimación basada únicamente en los datos introducidos. No es una previsión garantizada ni asesoramiento fiscal o contable. No incluye gastos omitidos, impuestos ni cambios en la demanda. Evita contabilizar el CAC dos veces."
  ].join("\n");
- $("reportPreview").innerHTML="<h3>Vista previa del informe</h3><p>El resumen contiene los datos, el punto de equilibrio, los tres escenarios de precios y el plan de ventas.</p><p class=\"note\">Puedes descargarlo como archivo de texto o imprimir esta página y seleccionar «Guardar como PDF».</p>";
+ const preview=$("reportPreview");
+ preview.replaceChildren();
+ const previewTitle=document.createElement("h3");previewTitle.textContent="Vista previa del informe";
+ const previewText=document.createElement("pre");previewText.textContent=report;
+ const previewNote=document.createElement("p");previewNote.className="report-note";
+ previewNote.textContent="Estimación orientativa basada únicamente en los datos introducidos. No sustituye asesoramiento fiscal o contable.";
+ preview.append(previewTitle,previewText,previewNote);
  latest.report=report;
 }
 ids.forEach(id=>$(id).addEventListener("input",calc));
 $("download").addEventListener("click",function(){
  if(!latest){calc();if(!latest)return;}
  const blob=new Blob([latest.report],{type:"text/plain;charset=utf-8"});
- const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="informe-rentabilidad-margen-lab.txt";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="informe-rentabilidad-margen-lab.txt";document.body.appendChild(a);a.click();a.remove();window.setTimeout(function(){URL.revokeObjectURL(url);},1500);
 });
-$("print").addEventListener("click",function(){window.print();});
+$("print").addEventListener("click",function(){
+ if(!latest){calc();if(!latest)return;}
+ window.print();
+});
 calc();
 })();
 </script>
